@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-header flex-row" style="justify-content: space-between">
+  <div>
+    <div class="page-title flex-row gap-10"><span style="font-size:24px; color:var(--primary);">➕</span> Register Patient</div>
+    <div class="page-sub">Add a new patient to the queue</div>
+  </div>
+</div>
+
+<div class="two-col mt-20" style="grid-template-columns: 60% 40%;">
+  <div class="card">
+    <div class="card-header" style="background:#fff;">
+      <div class="card-title">Patient Details</div>
+    </div>
+    <div class="card-body">
+      <form method="POST" action="{{ url_for('register') }}">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" name="name" placeholder="e.g. Ramesh Kumar" required style="padding:12px;" />
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" name="phone" placeholder="9876543210" style="padding:12px;" />
+          </div>
+          <div class="form-group">
+            <label>Age / Date of Birth *</label>
+            <input type="date" name="dob" required style="padding:12px;" />
+          </div>
+          <div class="form-group">
+            <label>Preferred Doctor</label>
+            <select name="pref_doc" style="padding:12px;">
+              <option>Any Available</option>
+              {% for doc in doctors %}
+              <option value="{{ doc.name }}">{{ doc.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Chief Complaint *</label>
+            <textarea name="symptoms" placeholder="Describe the main symptom..." style="padding:12px;"></textarea>
+          </div>
+          <div class="form-group full">
+            <label>Priority Level</label>
+            <div style="display:flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;">
+              <label style="flex:1; padding:12px; text-align:center; background:var(--primary); color:white; margin:0; cursor:pointer; font-weight:600; display:flex; justify-content:center; align-items:center; gap:8px;">
+                <input type="radio" name="priority" value="2" checked style="display:none;" />
+                🔵 Normal Patient
+              </label>
+              <label style="flex:1; padding:12px; text-align:center; background:var(--bg-card); color:var(--text-muted); margin:0; border-left:1px solid var(--border); cursor:pointer; font-weight:600; display:flex; justify-content:center; align-items:center; gap:8px;">
+                <input type="radio" name="priority" value="1" style="display:none;" />
+                🚨 Emergency
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="mt-16">
+          <button type="submit" class="btn btn-primary btn-full" style="padding:14px; font-size:15px; font-weight:600;">
+            <span style="color:rgba(255,255,255,0.7); font-size:18px;">➕</span> Register Patient
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div>
+    <!-- Estimated Wait time widget -->
+    <div class="card" style="background:#f0f9ff; border:1px solid #bae6fd;">
+      <div class="card-body" style="text-align:center; padding:30px;">
+        <div style="font-size:40px; margin-bottom:10px;">⏱️</div>
+        <div style="font-size:14px; color:var(--text-muted); font-weight:600;">Estimated Wait Time</div>
+        <div style="font-size:32px; font-weight:700; color:var(--primary); margin:10px 0;">{{ estimated_wait|default(0) }} mins</div>
+        <div style="font-size:12px; color:var(--text-muted);">Based on current queue length and active doctors</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('input[name="priority"]').forEach(radio => {
+  radio.addEventListener('change', (e) => {
+    let normalLabel = document.querySelector('input[value="2"]').parentElement;
+    let emgLabel = document.querySelector('input[value="1"]').parentElement;
+    if (e.target.value == '2') {
+      normalLabel.style.background = 'var(--primary)'; normalLabel.style.color = 'white';
+      emgLabel.style.background = 'var(--bg-card)'; emgLabel.style.color = 'var(--text-muted)';
+    } else {
+      emgLabel.style.background = 'var(--accent-emg)'; emgLabel.style.color = 'white';
+      normalLabel.style.background = 'var(--bg-card)'; normalLabel.style.color = 'var(--text-muted)';
+    }
+  });
+});
+</script>
+
+{% endblock %}

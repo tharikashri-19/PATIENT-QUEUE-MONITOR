@@ -1,0 +1,4 @@
+; This file is written by Flask and read by PQMS.exe inside DOSBox.
+; Format: <OP_HEX> <ARG1> <ARG2> <ARG3> <ARG4>
+; Example: 01 NRM-001 2 510 0
+; Do not edit manually - Flask manages this file.

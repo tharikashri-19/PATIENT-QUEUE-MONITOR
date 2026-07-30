@@ -1,0 +1,83 @@
+{% extends "base.html" %} {% block content %}
+
+<div class="page-header flex-row" style="justify-content: space-between">
+  <div>
+    <div class="page-title flex-row gap-10">📊 Analytics Dashboard</div>
+    <div class="page-sub">Daily metrics and doctor performance</div>
+  </div>
+</div>
+
+<div class="stats-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom:20px;">
+  <div class="stat-card" style="padding:16px 20px;">
+    <div class="stat-icon blue">👥</div>
+    <div>
+      <div class="stat-num">{{ total_registered }}</div>
+      <div class="stat-label">Total Today</div>
+    </div>
+  </div>
+  <div class="stat-card" style="padding:16px 20px;">
+    <div class="stat-icon green">✅</div>
+    <div>
+      <div class="stat-num">{{ total_served }}</div>
+      <div class="stat-label">Served Today</div>
+    </div>
+  </div>
+  <div class="stat-card" style="padding:16px 20px;">
+    <div class="stat-icon red">🚨</div>
+    <div>
+      <div class="stat-num">{{ emergencies }}</div>
+      <div class="stat-label">Emergencies</div>
+    </div>
+  </div>
+  <div class="stat-card" style="padding:16px 20px;">
+    <div class="stat-icon yellow">⏱️</div>
+    <div>
+      <div class="stat-num">0m</div>
+      <div class="stat-label">Avg Wait Time</div>
+    </div>
+  </div>
+</div>
+
+<div class="two-col mt-20" style="align-items: stretch;">
+  <!-- Hourly Volume -->
+  <div class="card">
+    <div class="card-header" style="background:#fff; border-bottom:1px solid var(--border);">
+      <div class="card-title">📈 Hourly Patient Volume</div>
+    </div>
+    <div class="card-body" style="padding:30px;">
+      <div style="position:relative; height:250px; display:flex; align-items:flex-end; gap:30px; padding-left:40px;">
+        <!-- Y-axis lines -->
+        <div style="position:absolute; left:0; right:0; top:0; height:100%; display:flex; flex-direction:column-reverse; justify-content:space-between; z-index:0;">
+          {% for i in range(16) %}
+          <div style="display:flex; align-items:center; width:100%;">
+            <span style="font-size:10px; color:var(--text-muted); width:20px; text-align:right; margin-right:10px;">{{ i }}</span>
+            <div style="flex:1; height:1px; background:rgba(0,0,0,0.05);"></div>
+          </div>
+          {% endfor %}
+        </div>
+        
+        <!-- Bars -->
+        <div style="position:relative; z-index:1; display:flex; gap:30px; margin-left:30px;">
+          <div style="width:28px; height:10%; background:#bfdbfe; border:1px solid #3b82f6; border-radius:4px 4px 0 0;"></div>
+          <div style="width:28px; height:90%; background:#bfdbfe; border:1px solid #3b82f6; border-radius:4px 4px 0 0;"></div>
+          <div style="width:28px; height:25%; background:#bfdbfe; border:1px solid #3b82f6; border-radius:4px 4px 0 0;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Priority Split -->
+  <div class="card">
+    <div class="card-header" style="background:#fff; border-bottom:1px solid var(--border);">
+      <div class="card-title">🍕 Priority Split</div>
+    </div>
+    <div class="card-body" style="display:flex; align-items:center; justify-content:center; padding:30px;">
+      <svg viewBox="0 0 100 100" style="width:250px; height:250px;">
+        <circle cx="50" cy="50" r="40" fill="transparent" stroke="#bfdbfe" stroke-width="20" />
+        <path d="M 50 10 A 40 40 0 0 1 90 50 L 50 50 Z" fill="transparent" stroke="#3b82f6" stroke-width="20" />
+      </svg>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

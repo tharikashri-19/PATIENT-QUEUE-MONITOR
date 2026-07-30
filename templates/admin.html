@@ -1,0 +1,99 @@
+{% extends "base.html" %} {% block content %}
+
+<div class="page-header flex-row" style="justify-content: space-between">
+  <div>
+    <div class="page-title flex-row gap-10">⚙️ Admin Control Panel</div>
+    <div class="page-sub">Serve patients · Manage doctors · Monitor EMU8086 operations</div>
+  </div>
+</div>
+
+
+<div class="two-col mt-20" style="align-items: stretch; grid-template-columns: 1fr 1fr;">
+  <!-- Left Column: Waiting Patients -->
+  <div class="card">
+    <div class="card-header" style="background:#fff; border-bottom:1px solid var(--border);">
+      <div class="card-title">⏳ Waiting Patients</div>
+    </div>
+    <div class="card-body" style="padding:0;">
+      <div class="table-wrap">
+        <table style="margin:0; font-size:12px;">
+          <thead style="background:#f8fafc;">
+            <tr>
+              <th style="padding:12px; font-size:10px;">TOKEN</th>
+              <th style="padding:12px; font-size:10px;">NAME</th>
+              <th style="padding:12px; font-size:10px;">PRIORITY</th>
+              <th style="padding:12px; font-size:10px;">COMPLAINT</th>
+              <th style="padding:12px; font-size:10px;">REGISTERED</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- We will show all patients that are NOT served yet -->
+            {% set count = namespace(value=0) %}
+            {% for p in (patient_registry|default([])) %}
+              {% if not p.get('served_time') and not p.get('in_service') %}
+              {% set count.value = count.value + 1 %}
+              <tr>
+                <td style="padding:12px; font-weight:700;">{{ 'EMG' if p.priority == 'Emergency' else 'NRM' }}-{{ '%03d' % p.id }}</td>
+                <td style="padding:12px;">
+                  <div style="font-weight:600;">{{ p.name }}</div>
+                  <div style="font-size:10px; color:var(--text-muted);">Age: {{ p.dob[:4] if p.dob else '?' }}</div>
+                </td>
+                <td style="padding:12px;">
+                  <span class="badge" style="background:#dbeafe; color:#2563eb; border:none; padding:4px 8px;">{{ p.priority }}</span>
+                </td>
+                <td style="padding:12px;">{{ p.symptoms[:15] ~ ('...' if p.symptoms|length > 15 else '') }}</td>
+                <td style="padding:12px;">{{ p.reg_date }} {{ p.reg_time }}</td>
+              </tr>
+              {% endif %}
+            {% endfor %}
+            {% if count.value == 0 %}
+            <tr><td colspan="5" style="padding:30px; text-align:center; color:var(--text-muted);">No waiting patients</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column: Serve Next Patient -->
+  <div class="card">
+    <div class="card-header" style="background:#fff; border-bottom:1px solid var(--border);">
+      <div class="card-title">👨‍⚕️ Serve Next Patient</div>
+    </div>
+    <div class="card-body" style="padding:24px;">
+      
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        {% for doc in doctors %}
+        <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:16px; border-bottom:1px solid var(--border);">
+          <div>
+            <div style="font-weight:600; font-size:14px;">{{ doc.name }}</div>
+            <div style="font-size:12px; color:var(--text-muted);">{{ doc.dept }}</div>
+            {% if doc.current_patient %}
+            <div style="font-size:12px; color:var(--text-muted); margin-top:4px; display:flex; align-items:center; gap:4px;">
+              <span style="color:var(--accent-emg);">🔴</span> With: <span style="font-weight:600; color:var(--accent-warn);">{{ 'EMG' if doc.current_patient.priority == 'Emergency' else 'NRM' }}-{{ '%03d' % doc.current_patient.id }} ({{ doc.current_patient.name }})</span>
+              <span style="margin-left:6px; color:var(--primary); font-weight:600;">(Serving for {{ doc.elapsed_mins }} min)</span>
+            </div>
+            {% endif %}
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="badge" style="background:#fee2e2; color:#ef4444; border:none; padding:4px 8px;">{{ 'busy' if doc.current_patient else doc.status|lower }}</span>
+            <form method="POST" action="{{ url_for('admin') }}" style="margin:0; display:flex; gap:4px;">
+              <input type="hidden" name="action" value="update_doctor">
+              <input type="hidden" name="doc_idx" value="{{ loop.index0 }}">
+              <select name="doc_status" onchange="this.form.submit()" style="padding:4px 8px; font-size:12px; border-radius:6px; border:1px solid var(--border);">
+                <option value="Available" {% if doc.status == 'Available' %}selected{% endif %}>Available</option>
+                <option value="On Leave" {% if doc.status == 'On Leave' %}selected{% endif %}>On Leave</option>
+              </select>
+            </form>
+            <form method="POST" action="{{ url_for('serve_next') }}" style="margin:0;">
+              <button type="submit" class="btn btn-success btn-sm" style="border-radius:6px; padding:8px 12px; font-weight:600; font-size:12px;"><span style="margin-right:4px;">✓</span> Discharge & Next</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

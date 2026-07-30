@@ -1,0 +1,91 @@
+{% extends "base.html" %} {% block content %}
+
+<div class="page-header">
+  <div class="page-title">🔬 EMU Raw Operations</div>
+  <div class="page-sub">
+    Send raw 8086 ASM commands directly via CMD.TXT — for debugging
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">📡 Send Raw ASM Command</div>
+    </div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Operation (hex)</label>
+          <select id="op">
+            <option value="01">01 — INSERT_QUEUE</option>
+            <option value="02">02 — DELETE_HEAD</option>
+            <option value="03" selected>03 — GET_SIZE</option>
+            <option value="04">04 — VERIFY_INTEGRITY</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>ARG1 (Patient ID hash)</label>
+          <input type="number" id="a1" value="0" min="0" max="65535" />
+        </div>
+        <div class="form-group">
+          <label>ARG2 (Priority: 1=EMG 2=NRM)</label>
+          <input type="number" id="a2" value="2" min="1" max="2" />
+        </div>
+        <div class="form-group">
+          <label>ARG3 (Arrival minutes)</label>
+          <input type="number" id="a3" value="0" min="0" max="1439" />
+        </div>
+      </div>
+      <div class="mt-16">
+        <button class="btn btn-primary btn-full" onclick="sendCmd()">
+          ▶ Execute ASM Command
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">📟 ASM Response</div>
+      <button class="btn btn-outline btn-sm" onclick="clearOutput()">
+        Clear
+      </button>
+    </div>
+    <div class="card-body">
+      <div class="asm-monitor" id="output" style="min-height: 200px">
+        ;; Response will appear here...
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  async function sendCmd() {
+    const op = document.getElementById("op").value;
+    const a1 = parseInt(document.getElementById("a1").value) || 0;
+    const a2 = parseInt(document.getElementById("a2").value) || 0;
+    const a3 = parseInt(document.getElementById("a3").value) || 0;
+    const out = document.getElementById("output");
+    out.innerHTML = '<span class="asm-val">Sending to DOSBox...</span>';
+    try {
+      const r = await fetch("/api/raw_asm", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ op, a1, a2, a3, a4: 0 }),
+      });
+      const d = await r.json();
+      let html = "";
+      for (const [k, v] of Object.entries(d)) {
+        html += `<span class="asm-label">${k}</span> = <span class="asm-val">${v}</span>\n`;
+      }
+      out.innerHTML = html || '<span class="asm-err">Empty response</span>';
+    } catch (e) {
+      out.innerHTML = `<span class="asm-err">ERROR: ${e.message}</span>`;
+    }
+  }
+
+  function clearOutput() {
+    document.getElementById("output").innerHTML = ";; Cleared.";
+  }
+</script>
+{% endblock %}

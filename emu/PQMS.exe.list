@@ -1,0 +1,779 @@
+EMU8086 GENERATED LISTING. MACHINE CODE <- SOURCE.
+ 
+PQMS.exe -- emu8086 assembler version: 4.08  
+ 
+[ 08-04-2026  --  13:56:55 ] 
+ 
+===================================================================================================
+[LINE]     LOC: MACHINE CODE                          SOURCE
+===================================================================================================
+ 
+[   1]        :                                       
+[   2]        :                                       
+[   3]        :                                       .MODEL SMALL
+[   4]        :                                       .STACK 200H
+[   5]        :                                       
+[   6]        :                                       .DATA
+[   7]        :                                       ;  IPC File Paths
+[   8]    0200: 43 3A 5C 53 48 41 52 45 44 5C 43 4D   CMD_PATH    DB "C:\SHARED\CMD.TXT",0
+                44 2E 54 58 54 00                   
+[   9]    0212: 43 3A 5C 53 48 41 52 45 44 5C 52 45   RES_PATH    DB "C:\SHARED\RESULT.TXT",0
+                53 55 4C 54 2E 54 58 54 00          
+[  10]    0227: 00 00 00 00 00 00 00 00 00 00 00 00   CMD_BUF     DB 80 DUP(0)
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00             
+[  11]    0277: 00 00 00 00 00 00 00 00 00 00 00 00   RES_BUF     DB 512 DUP(0)
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00 00 00 00 00 
+                00 00 00 00 00 00 00 00             
+[  12]    0477: 00 00                                 FH_CMD      DW 0000H
+[  13]    0479: 00 00                                 FH_RES      DW 0000H
+[  14]    047B: 00 00                                 RES_LEN     DW 0000H
+[  15]        :                                       
+[  16]        :                                       ; === Queue State
+[  17]    047D: 00 00                                 QUEUE_HEAD  DW 0000H
+[  18]    047F: 00 00                                 QUEUE_TAIL  DW 0000H
+[  19]    0481: 00 00                                 QUEUE_SIZE  DW 0000H
+[  20]    0483: 00 00                                 EMG_COUNT   DW 0000H
+[  21]    0485: 00 00                                 NRM_COUNT   DW 0000H
+[  22]    0487: 00 00                                 SERVED_CNT  DW 0000H
+[  23]    0489: 00 10                                 MEM_NEXT    DW 1000H
+[  24]    048B: 20 00                                 NODE_SIZE   DW 0020H
+[  25]    048D: 40 00                                 MAX_NODES   DW 0040H
+[  26]        :                                       
+[  27]        :                                       ;  Operation Variables
+[  28]    048F: 00                                    OP_CODE     DB 00H
+[  29]    0490: 00 00                                 IN_PAT_ID   DW 0000H
+[  30]    0492: 00                                    IN_PRIORITY DB 00H
+[  31]    0493: 00 00                                 IN_ARRIVE   DW 0000H
+[  32]    0495: 00 00                                 OUT_ADDR    DW 0000H
+[  33]    0497: 00 00                                 OUT_QSIZE   DW 0000H
+[  34]    0499: 00 00                                 OUT_EMGCNT  DW 0000H
+[  35]        :                                       
+[  36]        :                                       ;  Console Messages
+[  37]    049B: 50 51 4D 53 20 38 30 38 36 20 2D 20   MSG_BANNER  DB "PQMS 8086 - DOSBox Bridge Running...",0DH,0AH
+                44 4F 53 42 6F 78 20 42 72 69 64 67 
+                65 20 52 75 6E 6E 69 6E 67 2E 2E 2E 
+                0D 0A                               
+[  38]    04C1: 57 61 74 63 68 69 6E 67 20 43 3A 5C   DB "Watching C:\SHARED\CMD.TXT for Flask commands.",0DH,0AH
+                53 48 41 52 45 44 5C 43 4D 44 2E 54 
+                58 54 20 66 6F 72 20 46 6C 61 73 6B 
+                20 63 6F 6D 6D 61 6E 64 73 2E 0D 0A 
+                                                    
+[  39]    04F1: 4B 65 65 70 20 74 68 69 73 20 77 69   DB "Keep this window open!",0DH,0AH,"$"
+                6E 64 6F 77 20 6F 70 65 6E 21 0D 0A 
+                24                                  
+[  40]    050A: 43 4D 44 3A 49 4E 53 45 52 54 5F 4F   MSG_INSERT  DB "CMD:INSERT_OK",0DH,0AH,"$"
+                4B 0D 0A 24                         
+[  41]    051A: 43 4D 44 3A 44 45 4C 45 54 45 5F 4F   MSG_DELETE  DB "CMD:DELETE_OK",0DH,0AH,"$"
+                4B 0D 0A 24                         
+[  42]    052A: 43 4D 44 3A 49 4E 54 45 47 52 49 54   MSG_VERIFY  DB "CMD:INTEGRITY_OK",0DH,0AH,"$"
+                59 5F 4F 4B 0D 0A 24                
+[  43]    053D: 43 4D 44 3A 49 4E 54 45 47 52 49 54   MSG_CORRUPT DB "CMD:INTEGRITY_CORRUPT",0DH,0AH,"$"
+                59 5F 43 4F 52 52 55 50 54 0D 0A 24 
+                                                    
+[  44]    0555: 43 4D 44 3A 51 55 45 55 45 5F 4F 56   MSG_OVERFLW DB "CMD:QUEUE_OVERFLOW",0DH,0AH,"$"
+                45 52 46 4C 4F 57 0D 0A 24          
+[  45]    056A: 43 4D 44 3A 51 55 45 55 45 5F 45 4D   MSG_EMPTY   DB "CMD:QUEUE_EMPTY",0DH,0AH,"$"
+                50 54 59 0D 0A 24                   
+[  46]    057C: 43 4D 44 3A 4F 4B 0D 0A 24            MSG_OK      DB "CMD:OK",0DH,0AH,"$"
+[  47]        :                                       
+[  48]        :                                       ; Result String Literals
+[  49]    0585: 53 54 41 54 55 53 3D 49 4E 53 45 52   STR_INS_OK  DB "STATUS=INSERT_OK",0DH,0AH
+                54 5F 4F 4B 0D 0A                   
+[  50]    0597:                                       LEN_INS_OK  EQU $ - STR_INS_OK
+[  51]    0597: 53 54 41 54 55 53 3D 44 45 4C 45 54   STR_DEL_OK  DB "STATUS=DELETE_OK",0DH,0AH
+                45 5F 4F 4B 0D 0A                   
+[  52]    05A9:                                       LEN_DEL_OK  EQU $ - STR_DEL_OK
+[  53]    05A9: 53 54 41 54 55 53 3D 49 4E 54 45 47   STR_INT_OK  DB "STATUS=INTEGRITY_OK",0DH,0AH
+                52 49 54 59 5F 4F 4B 0D 0A          
+[  54]    05BE:                                       LEN_INT_OK  EQU $ - STR_INT_OK
+[  55]    05BE: 53 54 41 54 55 53 3D 49 4E 54 45 47   STR_INT_CR  DB "STATUS=INTEGRITY_CORRUPT",0DH,0AH
+                52 49 54 59 5F 43 4F 52 52 55 50 54 
+                0D 0A                               
+[  56]    05D8:                                       LEN_INT_CR  EQU $ - STR_INT_CR
+[  57]    05D8: 53 54 41 54 55 53 3D 51 55 45 55 45   STR_OFLOW   DB "STATUS=QUEUE_OVERFLOW",0DH,0AH
+                5F 4F 56 45 52 46 4C 4F 57 0D 0A    
+[  58]    05EF:                                       LEN_OFLOW   EQU $ - STR_OFLOW
+[  59]    05EF: 53 54 41 54 55 53 3D 51 55 45 55 45   STR_EMPTY   DB "STATUS=QUEUE_EMPTY",0DH,0AH
+                5F 45 4D 50 54 59 0D 0A             
+[  60]    0603:                                       LEN_EMPTY   EQU $ - STR_EMPTY
+[  61]    0603: 53 54 41 54 55 53 3D 4F 4B 0D 0A      STR_SZ_OK   DB "STATUS=OK",0DH,0AH
+[  62]    060E:                                       LEN_SZ_OK   EQU $ - STR_SZ_OK
+[  63]        :                                       
+[  64]        :                                       .CODE
+[  65]    0610:                                       MAIN PROC
+[  66]    0610: B8 20 00                              MOV AX, @DATA
+[  67]    0613: 8E D8                                 MOV DS, AX
+[  68]    0615: 8E C0                                 MOV ES, AX
+[  69]        :                                       
+[  70]        :                                       ; Print banner once
+[  71]    0617: BA 9B 02                              LEA DX, MSG_BANNER
+[  72]    061A: B4 09                                 MOV AH, 09H
+[  73]    061C: CD 21                                 INT 21H
+[  74]        :                                       
+[  75]        :                                       
+[  76]    061E:                                       POLL_LOOP:
+[  77]        :                                       ; Check if CMD.TXT exists (INT 21H AX=4300H)
+[  78]    061E: B8 00 43                              MOV  AX, 4300H
+[  79]    0621: BA 00 00                              LEA  DX, CMD_PATH
+[  80]    0624: CD 21                                 INT  21H
+[  81]    0626: 72 F6                                 JC   POLL_LOOP
+[  82]        :                                       
+[  83]        :                                       ; File exists
+[  84]    0628: B9 50 00                              MOV  CX, 0050H
+[  85]    062B: BF 27 00                              LEA  DI, CMD_BUF
+[  86]    062E:                                       CLEAR_BUF:
+[  87]    062E: C6 05 00                              MOV  BYTE PTR [DI], 00H
+[  88]    0631: 47                                    INC  DI
+[  89]    0632: E2 FA                                 LOOP CLEAR_BUF
+[  90]        :                                       
+[  91]    0634: E8 0C 03                              CALL READ_CMD_FILE
+[  92]        :                                       
+[  93]        :                                       ; Delete CMD.TXT
+[  94]    0637: B4 41                                 MOV  AH, 41H
+[  95]    0639: BA 00 00                              LEA  DX, CMD_PATH
+[  96]    063C: CD 21                                 INT  21H
+[  97]        :                                       
+[  98]        :                                       ; Dispatch on OP_CODE
+[  99]    063E: A0 8F 02                              MOV AL, OP_CODE
+[ 100]    0641: 3C 01                                 CMP AL, 01H
+[ 101]    0643: 74 17                                 JE  DO_INSERT
+[ 102]    0645: 3C 02                                 CMP AL, 02H
+[ 103]    0647: 75 03 E9 3A 01                        JE  DO_DELETE
+[ 104]    064C: 3C 03                                 CMP AL, 03H
+[ 105]    064E: 75 03 E9 C1 01                        JE  DO_GET_SIZE
+[ 106]    0653: 3C 04                                 CMP AL, 04H
+[ 107]    0655: 75 03 E9 75 02                        JE  DO_VERIFY
+[ 108]    065A: EB C2                                 JMP POLL_LOOP
+[ 109]        :                                       
+[ 110]    065C:                                       DO_INSERT:
+[ 111]    065C: A1 81 02                              MOV AX, QUEUE_SIZE
+[ 112]    065F: 3B 06 8D 02                           CMP AX, MAX_NODES
+[ 113]    0663: 72 03 E9 05 01                        JAE INSERT_OVERFLOW
+[ 114]        :                                       
+[ 115]    0668: 8B 1E 89 02                           MOV BX, MEM_NEXT
+[ 116]    066C: 89 1E 95 02                           MOV OUT_ADDR, BX
+[ 117]    0670: A1 90 02                              MOV AX, IN_PAT_ID
+[ 118]    0673: 89 07                                 MOV [BX], AX
+[ 119]    0675: A0 92 02                              MOV AL, IN_PRIORITY
+[ 120]    0678: 88 47 02                              MOV [BX+2], AL
+[ 121]    067B: C6 47 03 00                           MOV BYTE PTR [BX+3], 00H
+[ 122]    067F: A1 93 02                              MOV AX, IN_ARRIVE
+[ 123]    0682: 89 47 04                              MOV [BX+4], AX
+[ 124]    0685: C7 47 06 00 00                        MOV WORD PTR [BX+6], 0000H
+[ 125]    068A: C7 47 08 00 00                        MOV WORD PTR [BX+8], 0000H
+[ 126]    068F: A1 89 02                              MOV AX, MEM_NEXT
+[ 127]    0692: 03 06 8B 02                           ADD AX, NODE_SIZE
+[ 128]    0696: A3 89 02                              MOV MEM_NEXT, AX
+[ 129]        :                                       
+[ 130]    0699: A1 81 02                              MOV AX, QUEUE_SIZE
+[ 131]    069C: 3D 00 00                              CMP AX, 0000H
+[ 132]    069F: 74 1B                                 JE  INSERT_FIRST
+[ 133]        :                                       
+[ 134]    06A1: A0 92 02                              MOV AL, IN_PRIORITY
+[ 135]    06A4: 3C 01                                 CMP AL, 01H
+[ 136]    06A6: 74 2F                                 JE  INSERT_EMERGENCY
+[ 137]        :                                       
+[ 138]    06A8:                                       INSERT_NORMAL_TAIL:
+[ 139]    06A8: 8B 3E 7F 02                           MOV DI, QUEUE_TAIL
+[ 140]    06AC: 89 5D 06                              MOV [DI+6], BX
+[ 141]    06AF: 89 7F 08                              MOV [BX+8], DI
+[ 142]    06B2: 89 1E 7F 02                           MOV QUEUE_TAIL, BX
+[ 143]    06B6: FF 06 85 02                           INC NRM_COUNT
+[ 144]    06BA: EB 7F                                 JMP INSERT_DONE
+[ 145]        :                                       
+[ 146]    06BC:                                       INSERT_FIRST:
+[ 147]    06BC: 89 1E 7D 02                           MOV QUEUE_HEAD, BX
+[ 148]    06C0: 89 1E 7F 02                           MOV QUEUE_TAIL, BX
+[ 149]    06C4: A0 92 02                              MOV AL, IN_PRIORITY
+[ 150]    06C7: 3C 01                                 CMP AL, 01H
+[ 151]    06C9: 75 06                                 JNE INSERT_FIRST_NRM
+[ 152]    06CB: FF 06 83 02                           INC EMG_COUNT
+[ 153]    06CF: EB 6A                                 JMP INSERT_DONE
+[ 154]    06D1:                                       INSERT_FIRST_NRM:
+[ 155]    06D1: FF 06 85 02                           INC NRM_COUNT
+[ 156]    06D5: EB 64                                 JMP INSERT_DONE
+[ 157]        :                                       
+[ 158]    06D7:                                       INSERT_EMERGENCY:
+[ 159]    06D7: 8B 3E 7D 02                           MOV DI, QUEUE_HEAD
+[ 160]    06DB: 8B 0E 83 02                           MOV CX, EMG_COUNT
+[ 161]    06DF: 83 F9 00                              CMP CX, 0000H
+[ 162]    06E2: 74 3E                                 JE  INSERT_EMG_AT_HEAD
+[ 163]    06E4:                                       FIND_LAST_EMG:
+[ 164]    06E4: 8A 45 02                              MOV AL, [DI+2]
+[ 165]    06E7: 3C 01                                 CMP AL, 01H
+[ 166]    06E9: 75 13                                 JNE INSERT_AFTER_DI
+[ 167]    06EB: 8B 75 06                              MOV SI, [DI+6]
+[ 168]    06EE: 83 FE 00                              CMP SI, 0000H
+[ 169]    06F1: 74 0B                                 JE  INSERT_AFTER_DI
+[ 170]    06F3: 8A 44 02                              MOV AL, [SI+2]
+[ 171]    06F6: 3C 01                                 CMP AL, 01H
+[ 172]    06F8: 75 04                                 JNE INSERT_AFTER_DI
+[ 173]    06FA: 8B FE                                 MOV DI, SI
+[ 174]    06FC: EB E6                                 JMP FIND_LAST_EMG
+[ 175]    06FE:                                       INSERT_AFTER_DI:
+[ 176]    06FE: 8B 75 06                              MOV SI, [DI+6]
+[ 177]    0701: 89 77 06                              MOV [BX+6], SI
+[ 178]    0704: 89 7F 08                              MOV [BX+8], DI
+[ 179]    0707: 89 5D 06                              MOV [DI+6], BX
+[ 180]    070A: 83 FE 00                              CMP SI, 0000H
+[ 181]    070D: 74 09                                 JE  INSERT_EMG_NEW_TAIL
+[ 182]    070F: 89 5C 08                              MOV [SI+8], BX
+[ 183]    0712: FF 06 83 02                           INC EMG_COUNT
+[ 184]    0716: EB 23                                 JMP INSERT_DONE
+[ 185]    0718:                                       INSERT_EMG_NEW_TAIL:
+[ 186]    0718: 89 1E 7F 02                           MOV QUEUE_TAIL, BX
+[ 187]    071C: FF 06 83 02                           INC EMG_COUNT
+[ 188]    0720: EB 19                                 JMP INSERT_DONE
+[ 189]    0722:                                       INSERT_EMG_AT_HEAD:
+[ 190]    0722: 8B 3E 7D 02                           MOV DI, QUEUE_HEAD
+[ 191]    0726: 89 7F 06                              MOV [BX+6], DI
+[ 192]    0729: C7 47 08 00 00                        MOV WORD PTR [BX+8], 0000H
+[ 193]    072E: 89 5D 08                              MOV [DI+8], BX
+[ 194]    0731: 89 1E 7D 02                           MOV QUEUE_HEAD, BX
+[ 195]    0735: FF 06 83 02                           INC EMG_COUNT
+[ 196]    0739: EB 00                                 JMP INSERT_DONE
+[ 197]        :                                       
+[ 198]    073B:                                       INSERT_DONE:
+[ 199]    073B: FF 06 81 02                           INC QUEUE_SIZE
+[ 200]    073F: A1 81 02                              MOV AX, QUEUE_SIZE
+[ 201]    0742: A3 97 02                              MOV OUT_QSIZE, AX
+[ 202]    0745: A1 83 02                              MOV AX, EMG_COUNT
+[ 203]    0748: A3 99 02                              MOV OUT_EMGCNT, AX
+[ 204]    074B: E8 9C 02                              CALL BEGIN_RESULT
+[ 205]    074E: BE 85 03                              LEA SI, STR_INS_OK
+[ 206]    0751: B9 12 00                              MOV CX, LEN_INS_OK
+[ 207]    0754: E8 9A 02                              CALL APPEND_STR
+[ 208]    0757: E8 1E 03                              CALL WRITE_MEM_ADDR
+[ 209]    075A: E8 54 03                              CALL WRITE_QUEUE_SIZE
+[ 210]    075D: E8 92 03                              CALL WRITE_EMG_COUNT
+[ 211]    0760: E8 CC 03                              CALL FLUSH_RESULT
+[ 212]    0763: BA 0A 03                              LEA DX, MSG_INSERT
+[ 213]    0766: B4 09                                 MOV AH, 09H
+[ 214]    0768: CD 21                                 INT 21H
+[ 215]    076A: E9 B1 FE                              JMP POLL_LOOP
+[ 216]        :                                       
+[ 217]    076D:                                       INSERT_OVERFLOW:
+[ 218]    076D: E8 7A 02                              CALL BEGIN_RESULT
+[ 219]    0770: BE D8 03                              LEA SI, STR_OFLOW
+[ 220]    0773: B9 17 00                              MOV CX, LEN_OFLOW
+[ 221]    0776: E8 78 02                              CALL APPEND_STR
+[ 222]    0779: E8 B3 03                              CALL FLUSH_RESULT
+[ 223]    077C: BA 55 03                              LEA DX, MSG_OVERFLW
+[ 224]    077F: B4 09                                 MOV AH, 09H
+[ 225]    0781: CD 21                                 INT 21H
+[ 226]    0783: E9 98 FE                              JMP POLL_LOOP
+[ 227]        :                                       
+[ 228]    0786:                                       DO_DELETE:
+[ 229]    0786: A1 81 02                              MOV AX, QUEUE_SIZE
+[ 230]    0789: 3D 00 00                              CMP AX, 0000H
+[ 231]    078C: 74 6D                                 JE  DELETE_EMPTY
+[ 232]        :                                       
+[ 233]    078E: 8B 1E 7D 02                           MOV BX, QUEUE_HEAD
+[ 234]    0792: 89 1E 95 02                           MOV OUT_ADDR, BX
+[ 235]    0796: 8A 47 02                              MOV AL, [BX+2]
+[ 236]    0799: 3C 01                                 CMP AL, 01H
+[ 237]    079B: 75 06                                 JNE DEL_DEC_NRM
+[ 238]    079D: FF 0E 83 02                           DEC EMG_COUNT
+[ 239]    07A1: EB 04                                 JMP DEL_UNLINK
+[ 240]        :                                       
+[ 241]    07A3:                                       DEL_DEC_NRM:
+[ 242]    07A3: FF 0E 85 02                           DEC NRM_COUNT
+[ 243]        :                                       
+[ 244]    07A7:                                       DEL_UNLINK:
+[ 245]    07A7: 8B 47 06                              MOV AX, [BX+6]
+[ 246]    07AA: A3 7D 02                              MOV QUEUE_HEAD, AX
+[ 247]    07AD: 3D 00 00                              CMP AX, 0000H
+[ 248]    07B0: 74 09                                 JE  DEL_WAS_LAST
+[ 249]    07B2: 8B F8                                 MOV DI, AX
+[ 250]    07B4: C7 45 08 00 00                        MOV WORD PTR [DI+8], 0000H
+[ 251]    07B9: EB 06                                 JMP DEL_DONE
+[ 252]        :                                       
+[ 253]    07BB:                                       DEL_WAS_LAST:
+[ 254]    07BB: C7 06 7F 02 00 00                     MOV QUEUE_TAIL, 0000H
+[ 255]        :                                       
+[ 256]    07C1:                                       DEL_DONE:
+[ 257]    07C1: C6 47 03 01                           MOV BYTE PTR [BX+3], 01H
+[ 258]    07C5: FF 06 87 02                           INC SERVED_CNT
+[ 259]    07C9: FF 0E 81 02                           DEC QUEUE_SIZE
+[ 260]    07CD: A1 81 02                              MOV AX, QUEUE_SIZE
+[ 261]    07D0: A3 97 02                              MOV OUT_QSIZE, AX
+[ 262]    07D3: A1 83 02                              MOV AX, EMG_COUNT
+[ 263]    07D6: A3 99 02                              MOV OUT_EMGCNT, AX
+[ 264]    07D9: E8 0E 02                              CALL BEGIN_RESULT
+[ 265]    07DC: BE 97 03                              LEA SI, STR_DEL_OK
+[ 266]    07DF: B9 12 00                              MOV CX, LEN_DEL_OK
+[ 267]    07E2: E8 0C 02                              CALL APPEND_STR
+[ 268]    07E5: E8 90 02                              CALL WRITE_MEM_ADDR
+[ 269]    07E8: E8 C6 02                              CALL WRITE_QUEUE_SIZE
+[ 270]    07EB: E8 04 03                              CALL WRITE_EMG_COUNT
+[ 271]    07EE: E8 3E 03                              CALL FLUSH_RESULT
+[ 272]    07F1: BA 1A 03                              LEA DX, MSG_DELETE
+[ 273]    07F4: B4 09                                 MOV AH, 09H
+[ 274]    07F6: CD 21                                 INT 21H
+[ 275]    07F8: E9 23 FE                              JMP POLL_LOOP
+[ 276]        :                                       
+[ 277]    07FB:                                       DELETE_EMPTY:
+[ 278]    07FB: E8 EC 01                              CALL BEGIN_RESULT
+[ 279]    07FE: BE EF 03                              LEA SI, STR_EMPTY
+[ 280]    0801: B9 14 00                              MOV CX, LEN_EMPTY
+[ 281]    0804: E8 EA 01                              CALL APPEND_STR
+[ 282]    0807: E8 25 03                              CALL FLUSH_RESULT
+[ 283]    080A: BA 6A 03                              LEA DX, MSG_EMPTY
+[ 284]    080D: B4 09                                 MOV AH, 09H
+[ 285]    080F: CD 21                                 INT 21H
+[ 286]    0811: E9 0A FE                              JMP POLL_LOOP
+[ 287]        :                                       
+[ 288]    0814:                                       DO_GET_SIZE:
+[ 289]    0814: A1 81 02                              MOV AX, QUEUE_SIZE
+[ 290]    0817: A3 97 02                              MOV OUT_QSIZE, AX
+[ 291]    081A: A1 83 02                              MOV AX, EMG_COUNT
+[ 292]    081D: A3 99 02                              MOV OUT_EMGCNT, AX
+[ 293]    0820: E8 C7 01                              CALL BEGIN_RESULT
+[ 294]    0823: BE 03 04                              LEA SI, STR_SZ_OK
+[ 295]    0826: B9 0B 00                              MOV CX, LEN_SZ_OK
+[ 296]    0829: E8 C5 01                              CALL APPEND_STR
+[ 297]    082C: E8 82 02                              CALL WRITE_QUEUE_SIZE
+[ 298]    082F: E8 C0 02                              CALL WRITE_EMG_COUNT
+[ 299]        :                                       ; NORMAL_COUNT=<n>
+[ 300]    0832: BF 77 00                              LEA DI, RES_BUF
+[ 301]    0835: 03 3E 7B 02                           ADD DI, RES_LEN
+[ 302]    0839: C6 05 4E                              MOV BYTE PTR [DI+0],  'N'
+[ 303]    083C: C6 45 01 4F                           MOV BYTE PTR [DI+1],  'O'
+[ 304]    0840: C6 45 02 52                           MOV BYTE PTR [DI+2],  'R'
+[ 305]    0844: C6 45 03 4D                           MOV BYTE PTR [DI+3],  'M'
+[ 306]    0848: C6 45 04 41                           MOV BYTE PTR [DI+4],  'A'
+[ 307]    084C: C6 45 05 4C                           MOV BYTE PTR [DI+5],  'L'
+[ 308]    0850: C6 45 06 5F                           MOV BYTE PTR [DI+6],  '_'
+[ 309]    0854: C6 45 07 43                           MOV BYTE PTR [DI+7],  'C'
+[ 310]    0858: C6 45 08 4F                           MOV BYTE PTR [DI+8],  'O'
+[ 311]    085C: C6 45 09 55                           MOV BYTE PTR [DI+9],  'U'
+[ 312]    0860: C6 45 0A 4E                           MOV BYTE PTR [DI+10], 'N'
+[ 313]    0864: C6 45 0B 54                           MOV BYTE PTR [DI+11], 'T'
+[ 314]    0868: C6 45 0C 3D                           MOV BYTE PTR [DI+12], '='
+[ 315]    086C: 83 06 7B 02 0D                        ADD RES_LEN, 13
+[ 316]    0871: A1 85 02                              MOV AX, NRM_COUNT
+[ 317]    0874: E8 95 01                              CALL APPEND_DEC
+[ 318]    0877: E8 EA 01                              CALL APPEND_CRLF
+[ 319]        :                                       ; SERVED_COUNT=<n>
+[ 320]    087A: BF 77 00                              LEA DI, RES_BUF
+[ 321]    087D: 03 3E 7B 02                           ADD DI, RES_LEN
+[ 322]    0881: C6 05 53                              MOV BYTE PTR [DI+0],  'S'
+[ 323]    0884: C6 45 01 45                           MOV BYTE PTR [DI+1],  'E'
+[ 324]    0888: C6 45 02 52                           MOV BYTE PTR [DI+2],  'R'
+[ 325]    088C: C6 45 03 56                           MOV BYTE PTR [DI+3],  'V'
+[ 326]    0890: C6 45 04 45                           MOV BYTE PTR [DI+4],  'E'
+[ 327]    0894: C6 45 05 44                           MOV BYTE PTR [DI+5],  'D'
+[ 328]    0898: C6 45 06 5F                           MOV BYTE PTR [DI+6],  '_'
+[ 329]    089C: C6 45 07 43                           MOV BYTE PTR [DI+7],  'C'
+[ 330]    08A0: C6 45 08 4F                           MOV BYTE PTR [DI+8],  'O'
+[ 331]    08A4: C6 45 09 55                           MOV BYTE PTR [DI+9],  'U'
+[ 332]    08A8: C6 45 0A 4E                           MOV BYTE PTR [DI+10], 'N'
+[ 333]    08AC: C6 45 0B 54                           MOV BYTE PTR [DI+11], 'T'
+[ 334]    08B0: C6 45 0C 3D                           MOV BYTE PTR [DI+12], '='
+[ 335]    08B4: 83 06 7B 02 0D                        ADD RES_LEN, 13
+[ 336]    08B9: A1 87 02                              MOV AX, SERVED_CNT
+[ 337]    08BC: E8 4D 01                              CALL APPEND_DEC
+[ 338]    08BF: E8 A2 01                              CALL APPEND_CRLF
+[ 339]    08C2: E8 6A 02                              CALL FLUSH_RESULT
+[ 340]    08C5: BA 7C 03                              LEA DX, MSG_OK
+[ 341]    08C8: B4 09                                 MOV AH, 09H
+[ 342]    08CA: CD 21                                 INT 21H
+[ 343]    08CC: E9 4F FD                              JMP POLL_LOOP
+[ 344]        :                                       
+[ 345]    08CF:                                       DO_VERIFY:
+[ 346]    08CF: A1 81 02                              MOV AX, QUEUE_SIZE
+[ 347]    08D2: 3D 00 00                              CMP AX, 0000H
+[ 348]    08D5: 74 37                                 JE  VERIFY_OK
+[ 349]    08D7: 8B 1E 7D 02                           MOV BX, QUEUE_HEAD
+[ 350]    08DB: B9 00 00                              MOV CX, 0000H
+[ 351]    08DE:                                       VERIFY_WALK:
+[ 352]    08DE: 83 FB 00                              CMP BX, 0000H
+[ 353]    08E1: 74 25                                 JE  VERIFY_COUNT
+[ 354]    08E3: 81 FB 00 10                           CMP BX, 1000H
+[ 355]    08E7: 72 41                                 JB  VERIFY_CORRUPT
+[ 356]    08E9: 81 FB 00 30                           CMP BX, 3000H
+[ 357]    08ED: 77 3B                                 JA  VERIFY_CORRUPT
+[ 358]    08EF: 8A 47 02                              MOV AL, [BX+2]
+[ 359]    08F2: 3C 01                                 CMP AL, 01H
+[ 360]    08F4: 74 06                                 JE  VERIFY_STEP
+[ 361]    08F6: 3C 02                                 CMP AL, 02H
+[ 362]    08F8: 74 02                                 JE  VERIFY_STEP
+[ 363]    08FA: EB 2E                                 JMP VERIFY_CORRUPT
+[ 364]    08FC:                                       VERIFY_STEP:
+[ 365]    08FC: 41                                    INC CX
+[ 366]    08FD: 81 F9 80 00                           CMP CX, 0080H
+[ 367]    0901: 77 27                                 JA  VERIFY_CORRUPT
+[ 368]    0903: 8B 5F 06                              MOV BX, [BX+6]
+[ 369]    0906: EB D6                                 JMP VERIFY_WALK
+[ 370]        :                                       
+[ 371]    0908:                                       VERIFY_COUNT:
+[ 372]    0908: 3B 0E 81 02                           CMP CX, QUEUE_SIZE
+[ 373]    090C: 75 1C                                 JNE VERIFY_CORRUPT
+[ 374]        :                                       
+[ 375]    090E:                                       VERIFY_OK:
+[ 376]    090E: E8 D9 00                              CALL BEGIN_RESULT
+[ 377]    0911: BE A9 03                              LEA SI, STR_INT_OK
+[ 378]    0914: B9 15 00                              MOV CX, LEN_INT_OK
+[ 379]    0917: E8 D7 00                              CALL APPEND_STR
+[ 380]    091A: E8 94 01                              CALL WRITE_QUEUE_SIZE
+[ 381]    091D: E8 0F 02                              CALL FLUSH_RESULT
+[ 382]    0920: BA 2A 03                              LEA DX, MSG_VERIFY
+[ 383]    0923: B4 09                                 MOV AH, 09H
+[ 384]    0925: CD 21                                 INT 21H
+[ 385]    0927: E9 F4 FC                              JMP POLL_LOOP
+[ 386]    092A:                                       VERIFY_CORRUPT:
+[ 387]    092A: E8 BD 00                              CALL BEGIN_RESULT
+[ 388]    092D: BE BE 03                              LEA SI, STR_INT_CR
+[ 389]    0930: B9 1A 00                              MOV CX, LEN_INT_CR
+[ 390]    0933: E8 BB 00                              CALL APPEND_STR
+[ 391]    0936: E8 F6 01                              CALL FLUSH_RESULT
+[ 392]    0939: BA 3D 03                              LEA DX, MSG_CORRUPT
+[ 393]    093C: B4 09                                 MOV AH, 09H
+[ 394]    093E: CD 21                                 INT 21H
+[ 395]    0940: E9 DB FC                              JMP POLL_LOOP
+[ 396]        :                                       
+[ 397]        :                                       
+[ 398]    0943:                                       READ_CMD_FILE PROC
+[ 399]    0943: B8 00 3D                              MOV  AX, 3D00H
+[ 400]    0946: BA 00 00                              LEA  DX, CMD_PATH
+[ 401]    0949: CD 21                                 INT  21H
+[ 402]    094B: 72 4A                                 JC   RCF_DONE
+[ 403]    094D: A3 77 02                              MOV  FH_CMD, AX
+[ 404]    0950: 8B D8                                 MOV  BX, AX
+[ 405]    0952: B4 3F                                 MOV  AH, 3FH
+[ 406]    0954: B9 50 00                              MOV  CX, 0050H
+[ 407]    0957: BA 27 00                              LEA  DX, CMD_BUF
+[ 408]    095A: CD 21                                 INT  21H
+[ 409]    095C: B4 3E                                 MOV  AH, 3EH
+[ 410]    095E: 8B 1E 77 02                           MOV  BX, FH_CMD
+[ 411]    0962: CD 21                                 INT  21H
+[ 412]    0964: BE 27 00                              LEA  SI, CMD_BUF
+[ 413]    0967: 8A 04                                 MOV  AL, [SI]
+[ 414]    0969: E8 2C 00                              CALL HEX_CHAR
+[ 415]    096C: 8A F8                                 MOV  BH, AL
+[ 416]    096E: D0 E7 D0 E7 D0 E7 D0 E7               SHL  BH, 4
+[ 417]    0976: 8A 44 01                              MOV  AL, [SI+1]
+[ 418]    0979: E8 1C 00                              CALL HEX_CHAR
+[ 419]    097C: 0A F8                                 OR   BH, AL
+[ 420]    097E: 88 3E 8F 02                           MOV  OP_CODE, BH
+[ 421]    0982: 83 C6 03                              ADD  SI, 3
+[ 422]    0985: E8 1C 00                              CALL PARSE_WORD_ARG
+[ 423]    0988: A3 90 02                              MOV  IN_PAT_ID, AX
+[ 424]    098B: E8 58 00                              CALL PARSE_BYTE_ARG
+[ 425]    098E: A2 92 02                              MOV  IN_PRIORITY, AL
+[ 426]    0991: E8 10 00                              CALL PARSE_WORD_ARG
+[ 427]    0994: A3 93 02                              MOV  IN_ARRIVE, AX
+[ 428]        :                                       
+[ 429]    0997:                                       RCF_DONE:
+[ 430]    0997: C3                                    RET
+[ 431]        :                                       
+[ 432]        :                                       READ_CMD_FILE ENDP
+[ 433]        :                                       
+[ 434]    0998:                                       HEX_CHAR PROC
+[ 435]    0998: 3C 39                                 CMP AL, 39H
+[ 436]    099A: 76 05                                 JBE HC_DIGIT
+[ 437]    099C: 24 DF                                 AND AL, 0DFH
+[ 438]    099E: 2C 37                                 SUB AL, 37H
+[ 439]    09A0: C3                                    RET
+[ 440]        :                                       
+[ 441]    09A1:                                       HC_DIGIT:
+[ 442]    09A1: 2C 30                                 SUB AL, 30H
+[ 443]    09A3: C3                                    RET
+[ 444]        :                                       HEX_CHAR ENDP
+[ 445]        :                                       
+[ 446]    09A4:                                       PARSE_WORD_ARG PROC
+[ 447]    09A4: 33 C0                                 XOR AX, AX
+[ 448]        :                                       
+[ 449]    09A6:                                       PWA_SKIP:
+[ 450]    09A6: 80 3C 20                              CMP BYTE PTR [SI], 20H
+[ 451]    09A9: 75 03                                 JNE PWA_READ
+[ 452]    09AB: 46                                    INC SI
+[ 453]    09AC: EB F8                                 JMP PWA_SKIP
+[ 454]        :                                       
+[ 455]    09AE:                                       PWA_READ:
+[ 456]    09AE: 8A 1C                                 MOV BL, [SI]
+[ 457]    09B0: 80 FB 0D                              CMP BL, 0DH
+[ 458]    09B3: 74 2F                                 JE  PWA_DONE
+[ 459]    09B5: 80 FB 0A                              CMP BL, 0AH
+[ 460]    09B8: 74 2A                                 JE  PWA_DONE
+[ 461]    09BA: 80 FB 20                              CMP BL, 20H
+[ 462]    09BD: 74 25                                 JE  PWA_DONE
+[ 463]    09BF: 80 FB 30                              CMP BL, 30H
+[ 464]    09C2: 72 20                                 JB  PWA_DONE
+[ 465]    09C4: 80 FB 39                              CMP BL, 39H
+[ 466]    09C7: 77 16                                 JA  PWA_ALPHA
+[ 467]    09C9: 8B D0                                 MOV DX, AX
+[ 468]    09CB: D1 E0                                 SHL AX, 1
+[ 469]    09CD: D1 E2 D1 E2 D1 E2                     SHL DX, 3
+[ 470]    09D3: 03 C2                                 ADD AX, DX
+[ 471]    09D5: B7 00                                 MOV BH, 00H
+[ 472]    09D7: 80 EB 30                              SUB BL, 30H
+[ 473]    09DA: 03 C3                                 ADD AX, BX
+[ 474]    09DC: 46                                    INC SI
+[ 475]    09DD: EB CF                                 JMP PWA_READ
+[ 476]        :                                       
+[ 477]    09DF:                                       PWA_ALPHA:
+[ 478]    09DF: 03 C3                                 ADD AX, BX
+[ 479]    09E1: 46                                    INC SI
+[ 480]    09E2: EB CA                                 JMP PWA_READ
+[ 481]        :                                       
+[ 482]    09E4:                                       PWA_DONE:
+[ 483]    09E4: 46                                    INC SI
+[ 484]    09E5: C3                                    RET
+[ 485]        :                                       
+[ 486]        :                                       PARSE_WORD_ARG ENDP
+[ 487]        :                                       
+[ 488]    09E6:                                       PARSE_BYTE_ARG PROC
+[ 489]    09E6: E8 BB FF                              CALL PARSE_WORD_ARG
+[ 490]    09E9: C3                                    RET
+[ 491]        :                                       PARSE_BYTE_ARG ENDP
+[ 492]        :                                       
+[ 493]    09EA:                                       BEGIN_RESULT PROC
+[ 494]    09EA: C7 06 7B 02 00 00                     MOV RES_LEN, 0000H
+[ 495]    09F0: C3                                    RET
+[ 496]        :                                       BEGIN_RESULT ENDP
+[ 497]        :                                       
+[ 498]    09F1:                                       APPEND_STR PROC
+[ 499]    09F1: BF 77 00                              LEA DI, RES_BUF
+[ 500]    09F4: 03 3E 7B 02                           ADD DI, RES_LEN
+[ 501]    09F8:                                       AR_LOOP:
+[ 502]    09F8: 83 F9 00                              CMP CX, 0
+[ 503]    09FB: 74 0E                                 JE  AR_DONE
+[ 504]    09FD: 8A 04                                 MOV AL, [SI]
+[ 505]    09FF: 88 05                                 MOV [DI], AL
+[ 506]    0A01: 46                                    INC SI
+[ 507]    0A02: 47                                    INC DI
+[ 508]    0A03: 83 06 7B 02 01                        ADD RES_LEN, 1
+[ 509]    0A08: 49                                    DEC CX
+[ 510]    0A09: EB ED                                 JMP AR_LOOP
+[ 511]    0A0B:                                       AR_DONE:
+[ 512]    0A0B: C3                                    RET
+[ 513]        :                                       APPEND_STR ENDP
+[ 514]        :                                       
+[ 515]    0A0C:                                       APPEND_DEC PROC
+[ 516]    0A0C: BF 77 00                              LEA DI, RES_BUF
+[ 517]    0A0F: 03 3E 7B 02                           ADD DI, RES_LEN
+[ 518]    0A13: BB 0A 00                              MOV BX, 10
+[ 519]    0A16: B9 00 00                              MOV CX, 0
+[ 520]    0A19:                                       AD_DIV:
+[ 521]    0A19: 33 D2                                 XOR DX, DX
+[ 522]    0A1B: F7 F3                                 DIV BX
+[ 523]    0A1D: 80 C2 30                              ADD DL, 30H
+[ 524]    0A20: 52                                    PUSH DX
+[ 525]    0A21: 41                                    INC CX
+[ 526]    0A22: 3D 00 00                              CMP AX, 0
+[ 527]    0A25: 75 F2                                 JNE AD_DIV
+[ 528]    0A27:                                       AD_WRITE:
+[ 529]    0A27: 5A                                    POP DX
+[ 530]    0A28: 88 15                                 MOV [DI], DL
+[ 531]    0A2A: 47                                    INC DI
+[ 532]    0A2B: 83 06 7B 02 01                        ADD RES_LEN, 1
+[ 533]    0A30: 49                                    DEC CX
+[ 534]    0A31: 75 F4                                 JNZ AD_WRITE
+[ 535]    0A33: C3                                    RET
+[ 536]        :                                       APPEND_DEC ENDP
+[ 537]        :                                       
+[ 538]    0A34:                                       APPEND_HEX PROC
+[ 539]    0A34: BF 77 00                              LEA DI, RES_BUF
+[ 540]    0A37: 03 3E 7B 02                           ADD DI, RES_LEN
+[ 541]    0A3B: B9 04 00                              MOV CX, 4
+[ 542]    0A3E:                                       AH_LOOP:
+[ 543]    0A3E: D1 C0 D1 C0 D1 C0 D1 C0               ROL AX, 4
+[ 544]    0A46: 8A D8                                 MOV BL, AL
+[ 545]    0A48: 80 E3 0F                              AND BL, 0FH
+[ 546]    0A4B: 80 FB 09                              CMP BL, 09H
+[ 547]    0A4E: 76 05                                 JBE AH_DIG
+[ 548]    0A50: 80 C3 37                              ADD BL, 37H
+[ 549]    0A53: EB 03                                 JMP AH_WR
+[ 550]    0A55:                                       AH_DIG:
+[ 551]    0A55: 80 C3 30                              ADD BL, 30H
+[ 552]    0A58:                                       AH_WR:
+[ 553]    0A58: 88 1D                                 MOV [DI], BL
+[ 554]    0A5A: 47                                    INC DI
+[ 555]    0A5B: 83 06 7B 02 01                        ADD RES_LEN, 1
+[ 556]    0A60: 49                                    DEC CX
+[ 557]    0A61: 75 DB                                 JNZ AH_LOOP
+[ 558]    0A63: C3                                    RET
+[ 559]        :                                       APPEND_HEX ENDP
+[ 560]        :                                       
+[ 561]    0A64:                                       APPEND_CRLF PROC
+[ 562]    0A64: BF 77 00                              LEA DI, RES_BUF
+[ 563]    0A67: 03 3E 7B 02                           ADD DI, RES_LEN
+[ 564]    0A6B: C6 05 0D                              MOV BYTE PTR [DI],   0DH
+[ 565]    0A6E: C6 45 01 0A                           MOV BYTE PTR [DI+1], 0AH
+[ 566]    0A72: 83 06 7B 02 02                        ADD RES_LEN, 2
+[ 567]    0A77: C3                                    RET
+[ 568]        :                                       APPEND_CRLF ENDP
+[ 569]        :                                       
+[ 570]    0A78:                                       WRITE_MEM_ADDR PROC
+[ 571]    0A78: BF 77 00                              LEA DI, RES_BUF
+[ 572]    0A7B: 03 3E 7B 02                           ADD DI, RES_LEN
+[ 573]    0A7F: C6 05 4D                              MOV BYTE PTR [DI+0], 'M'
+[ 574]    0A82: C6 45 01 45                           MOV BYTE PTR [DI+1], 'E'
+[ 575]    0A86: C6 45 02 4D                           MOV BYTE PTR [DI+2], 'M'
+[ 576]    0A8A: C6 45 03 5F                           MOV BYTE PTR [DI+3], '_'
+[ 577]    0A8E: C6 45 04 41                           MOV BYTE PTR [DI+4], 'A'
+[ 578]    0A92: C6 45 05 44                           MOV BYTE PTR [DI+5], 'D'
+[ 579]    0A96: C6 45 06 44                           MOV BYTE PTR [DI+6], 'D'
+[ 580]    0A9A: C6 45 07 52                           MOV BYTE PTR [DI+7], 'R'
+[ 581]    0A9E: C6 45 08 3D                           MOV BYTE PTR [DI+8], '='
+[ 582]    0AA2: 83 06 7B 02 09                        ADD RES_LEN, 9
+[ 583]    0AA7: A1 95 02                              MOV AX, OUT_ADDR
+[ 584]    0AAA: E8 87 FF                              CALL APPEND_HEX
+[ 585]    0AAD: E8 B4 FF                              CALL APPEND_CRLF
+[ 586]    0AB0: C3                                    RET
+[ 587]        :                                       WRITE_MEM_ADDR ENDP
+[ 588]        :                                       
+[ 589]    0AB1:                                       WRITE_QUEUE_SIZE PROC
+[ 590]    0AB1: BF 77 00                              LEA DI, RES_BUF
+[ 591]    0AB4: 03 3E 7B 02                           ADD DI, RES_LEN
+[ 592]    0AB8: C6 05 51                              MOV BYTE PTR [DI+0],  'Q'
+[ 593]    0ABB: C6 45 01 55                           MOV BYTE PTR [DI+1],  'U'
+[ 594]    0ABF: C6 45 02 45                           MOV BYTE PTR [DI+2],  'E'
+[ 595]    0AC3: C6 45 03 55                           MOV BYTE PTR [DI+3],  'U'
+[ 596]    0AC7: C6 45 04 45                           MOV BYTE PTR [DI+4],  'E'
+[ 597]    0ACB: C6 45 05 5F                           MOV BYTE PTR [DI+5],  '_'
+[ 598]    0ACF: C6 45 06 53                           MOV BYTE PTR [DI+6],  'S'
+[ 599]    0AD3: C6 45 07 49                           MOV BYTE PTR [DI+7],  'I'
+[ 600]    0AD7: C6 45 08 5A                           MOV BYTE PTR [DI+8],  'Z'
+[ 601]    0ADB: C6 45 09 45                           MOV BYTE PTR [DI+9],  'E'
+[ 602]    0ADF: C6 45 0A 3D                           MOV BYTE PTR [DI+10], '='
+[ 603]    0AE3: 83 06 7B 02 0B                        ADD RES_LEN, 11
+[ 604]    0AE8: A1 97 02                              MOV AX, OUT_QSIZE
+[ 605]    0AEB: E8 1E FF                              CALL APPEND_DEC
+[ 606]    0AEE: E8 73 FF                              CALL APPEND_CRLF
+[ 607]    0AF1: C3                                    RET
+[ 608]        :                                       WRITE_QUEUE_SIZE ENDP
+[ 609]        :                                       
+[ 610]    0AF2:                                       WRITE_EMG_COUNT PROC
+[ 611]    0AF2: BF 77 00                              LEA DI, RES_BUF
+[ 612]    0AF5: 03 3E 7B 02                           ADD DI, RES_LEN
+[ 613]    0AF9: C6 05 45                              MOV BYTE PTR [DI+0], 'E'
+[ 614]    0AFC: C6 45 01 4D                           MOV BYTE PTR [DI+1], 'M'
+[ 615]    0B00: C6 45 02 47                           MOV BYTE PTR [DI+2], 'G'
+[ 616]    0B04: C6 45 03 5F                           MOV BYTE PTR [DI+3], '_'
+[ 617]    0B08: C6 45 04 43                           MOV BYTE PTR [DI+4], 'C'
+[ 618]    0B0C: C6 45 05 4F                           MOV BYTE PTR [DI+5], 'O'
+[ 619]    0B10: C6 45 06 55                           MOV BYTE PTR [DI+6], 'U'
+[ 620]    0B14: C6 45 07 4E                           MOV BYTE PTR [DI+7], 'N'
+[ 621]    0B18: C6 45 08 54                           MOV BYTE PTR [DI+8], 'T'
+[ 622]    0B1C: C6 45 09 3D                           MOV BYTE PTR [DI+9], '='
+[ 623]    0B20: 83 06 7B 02 0A                        ADD RES_LEN, 10
+[ 624]    0B25: A1 99 02                              MOV AX, OUT_EMGCNT
+[ 625]    0B28: E8 E1 FE                              CALL APPEND_DEC
+[ 626]    0B2B: E8 36 FF                              CALL APPEND_CRLF
+[ 627]    0B2E: C3                                    RET
+[ 628]        :                                       WRITE_EMG_COUNT ENDP
+[ 629]        :                                       
+[ 630]    0B2F:                                       FLUSH_RESULT PROC
+[ 631]    0B2F: B4 3C                                 MOV  AH, 3CH
+[ 632]    0B31: B9 00 00                              MOV  CX, 0000H
+[ 633]    0B34: BA 12 00                              LEA  DX, RES_PATH
+[ 634]    0B37: CD 21                                 INT  21H
+[ 635]    0B39: 72 18                                 JC   FR_DONE
+[ 636]    0B3B: A3 79 02                              MOV  FH_RES, AX
+[ 637]    0B3E: 8B D8                                 MOV  BX, AX
+[ 638]    0B40: B4 40                                 MOV  AH, 40H
+[ 639]    0B42: 8B 0E 7B 02                           MOV  CX, RES_LEN
+[ 640]    0B46: BA 77 00                              LEA  DX, RES_BUF
+[ 641]    0B49: CD 21                                 INT  21H
+[ 642]    0B4B: B4 3E                                 MOV  AH, 3EH
+[ 643]    0B4D: 8B 1E 79 02                           MOV  BX, FH_RES
+[ 644]    0B51: CD 21                                 INT  21H
+[ 645]    0B53:                                       FR_DONE:
+[ 646]    0B53: C3                                    RET
+[ 647]        :                                       FLUSH_RESULT ENDP
+[ 648]        :                                       
+[ 649]        :                                       END MAIN
+[ 650]        :                                       
+[ 651]        :                                       
+ 
+===================================================================================================
+ 
+EXE HEADER - bytes from 0000 to 01FF inclusive.
+
+0000: 4D      -   exe signature (M)
+0001: 5A      -   exe signature (Z)
+0002: 54      -   bytes on last page (l.byte)
+0003: 01      -   bytes on last page (h.byte)
+0004: 07      -   512 byte pages in file (l.byte)
+0005: 00      -   512 byte pages in file (h.byte)
+0006: 01      -   relocations (l.byte)
+0007: 00      -   relocations (h.byte)
+0008: 20      -   paragraphs in header (l.byte)
+0009: 00      -   paragraphs in header (h.byte)
+000A: 00      -   minimum memory (l.byte)
+000B: 00      -   minimum memory (h.byte)
+000C: FF      -   maximum memory (l.byte)
+000D: FF      -   maximum memory (h.byte)
+000E: 00      -   SS - stack segment (l.byte)
+000F: 00      -   SS - stack segment (h.byte)
+0010: 00      -   SP - stack pointer (l.byte)
+0011: 02      -   SP - stack pointer (h.byte)
+0012: FE      -   check sum (l.byte)
+0013: 7B      -   check sum (h.byte)
+0014: 00      -   IP - instruction pointer (l.byte)
+0015: 00      -   IP - instruction pointer (h.byte)
+0016: 61      -   CS - code segment (l.byte)
+0017: 00      -   CS - code segment (h.byte)
+0018: 1E      -   relocation table adress (l.byte)
+0019: 00      -   relocation table adress (h.byte)
+001A: 00      -   overlay number (l.byte)
+001B: 00      -   overlay number (h.byte)
+001C: 01      -   signature (l.byte)
+001D: 00      -   signature (h.byte)
+001E: 01      -   relocation table - offset inside segment (l.byte)
+001F: 00      -   relocation table - offset inside segment (h.byte)
+0020: 61      -   relocation table - segment anchor (l.byte)
+0021: 00      -   relocation table - segment anchor (h.byte)
+0022 to 01FF  -   reserved relocation area  (00) 
+
+
+
+
+===================================================================================================

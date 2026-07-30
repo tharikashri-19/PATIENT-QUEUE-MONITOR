@@ -1,0 +1,77 @@
+{% extends "base.html" %} {% block content %}
+
+<div class="page-header flex-row" style="justify-content: space-between">
+  <div>
+    <div class="page-title flex-row gap-10">
+      📋 Live Queue
+      <span class="badge" style="background:#e0e7ff; color:var(--primary); border:none; border-radius:99px; padding:2px 8px; font-size:14px;">{{ queue_size }}</span>
+    </div>
+    <div class="page-sub">Real-time patient queue — priority ordered</div>
+  </div>
+  <div>
+    <a href="{{ url_for('register') }}" class="btn btn-primary" style="border-radius:99px; padding:8px 16px;">➕ Register</a>
+  </div>
+</div>
+
+<!-- Stat row -->
+<div class="stats-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom:40px;">
+  <div class="stat-card" style="padding:16px 20px;">
+    <div class="stat-icon blue">👥</div>
+    <div>
+      <div class="stat-num" id="stat-waiting">{{ queue_size }}</div>
+      <div class="stat-label">Waiting</div>
+    </div>
+  </div>
+  <div class="stat-card" style="padding:16px 20px;">
+    <div class="stat-icon red">🚨</div>
+    <div>
+      <div class="stat-num" id="stat-emg">{{ emg_count }}</div>
+      <div class="stat-label">Emergency</div>
+    </div>
+  </div>
+  <div class="stat-card" style="padding:16px 20px;">
+    <div class="stat-icon blue" style="background:rgba(59,130,246,.15);">🔵</div>
+    <div>
+      <div class="stat-num">{{ normal_count }}</div>
+      <div class="stat-label">Normal</div>
+    </div>
+  </div>
+</div>
+
+<div class="two-col" style="grid-template-columns: 1fr;">
+  <div style="padding:20px;">
+    {% if patients %}
+    <div class="queue-list">
+      {% for p in patients %}
+        {% if p.id not in served|map(attribute='id')|list %}
+        <div class="queue-item {% if p.priority == 'Emergency' %}emg{% else %}normal{% endif %}">
+          <div class="queue-pos">{{ loop.index }}</div>
+          <div style="flex: 1">
+            <div class="queue-name">{{ p.name }}</div>
+            <div class="queue-meta">
+              {{ p.pref_doc }} · {{ p.reg_time }}
+            </div>
+          </div>
+          <span class="badge {% if p.priority == 'Emergency' %}badge-emg{% else %}badge-normal{% endif %}">
+            {{ p.priority }}
+          </span>
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% if not patients %}
+    <div class="empty-state">
+      <div class="emoji">🎉</div>
+      <p>Queue is empty! No patients waiting.</p>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="empty-state">
+      <div class="emoji">🎉</div>
+      <p>Queue is empty! No patients waiting.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

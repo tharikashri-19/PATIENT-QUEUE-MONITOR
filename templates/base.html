@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patient Queue System — CIT Coimbatore</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}" />
+</head>
+
+<body>
+  <!-- ── TOP NAV ──────────────────────────────────────────────── -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="nav-logo">🏥</div>
+      <div class="nav-info">
+        <span class="nav-title">Patient Queue System</span>
+
+      </div>
+    </div>
+
+    <div class="nav-links">
+      <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">
+        🏠 Dashboard
+      </a>
+      <a href="{{ url_for('register') }}" class="nav-link {% if request.endpoint == 'register' %}active{% endif %}">
+        ➕ Register
+      </a>
+      <a href="{{ url_for('queue_view') }}" class="nav-link {% if request.endpoint == 'queue_view' %}active{% endif %}">
+        📋 Queue
+      </a>
+      <a href="{{ url_for('appt_view') }}" class="nav-link {% if request.endpoint == 'appt_view' %}active{% endif %}">
+        📅 Appointments
+      </a>
+      <a href="{{ url_for('history') }}" class="nav-link {% if request.endpoint == 'history' %}active{% endif %}">
+        🗂️ History
+      </a>
+      <a href="{{ url_for('analytics') }}" class="nav-link {% if request.endpoint == 'analytics' %}active{% endif %}">
+        📊 Analytics
+      </a>
+      <a href="{{ url_for('admin') }}" class="nav-link {% if request.endpoint == 'admin' %}active{% endif %}">
+        ⚙️ Admin
+      </a>
+    </div>
+
+    <div class="nav-clock" id="clock">--:--:--</div>
+  </nav>
+
+  <!-- ── FLASH MESSAGES ───────────────────────────────────────── -->
+  {% with messages = get_flashed_messages(with_categories=true) %} {% if
+  messages %}
+  <div class="flash-container">
+    {% for cat, msg in messages %}
+    <div class="flash flash-{{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  </div>
+  {% endif %} {% endwith %}
+
+  <main class="main-content">{% block content %}{% endblock %}</main>
+
+  <script src="{{ url_for('static', filename='js/core.js') }}"></script>
+</body>
+
+</html>

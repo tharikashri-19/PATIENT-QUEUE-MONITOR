@@ -1,0 +1,250 @@
+{% extends "base.html" %} {% block content %}
+
+<div class="page-header flex-row" style="justify-content: space-between">
+  <div>
+    <div class="page-title flex-row gap-10">🏥 Clinic Dashboard</div>
+    <div class="page-sub">Real-time patient queue monitoring</div>
+  </div>
+
+</div>
+
+<!-- Stat row -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon blue">👥</div>
+    <div>
+      <div class="stat-num" id="stat-total">{{ total_today }}</div>
+      <div class="stat-label">Total Today</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon yellow">⏳</div>
+    <div>
+      <div class="stat-num" id="stat-waiting">{{ waiting_now }}</div>
+      <div class="stat-label">Waiting Now</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon red">🚨</div>
+    <div>
+      <div class="stat-num" id="stat-emg">{{ emergencies }}</div>
+      <div class="stat-label">Emergencies</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green">✅</div>
+    <div>
+      <div class="stat-num" id="stat-served">{{ served_today }}</div>
+      <div class="stat-label">Served Today</div>
+    </div>
+  </div>
+</div>
+
+<div class="two-col mt-20">
+  <!-- Quick Actions -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">⚡ Quick Actions</div>
+    </div>
+    <div class="card-body">
+      <div class="quick-actions">
+        <a href="{{ url_for('register') }}" class="btn btn-primary btn-full" style="padding: 14px; font-size: 14px;">➕ Register New Patient</a>
+        <a href="{{ url_for('queue_view') }}" class="btn btn-outline btn-full" style="padding: 14px; font-size: 14px; color: var(--primary);">📋 View Live Queue</a>
+        <a href="{{ url_for('admin') }}" class="btn btn-outline btn-full" style="padding: 14px; font-size: 14px; color: var(--primary);">⚙️ Admin Panel</a>
+        <a href="{{ url_for('appt_view') }}" class="btn btn-outline btn-full" style="padding: 14px; font-size: 14px; color: var(--primary);">📅 Book Appointment</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Current Queue -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">📋 Current Queue</div>
+      <span class="badge badge-normal" style="background:#e0e7ff; color:#4f46e5; border:none; padding:4px 10px;">{{ waiting_now }} waiting</span>
+    </div>
+    <div class="card-body">
+      <div id="waiting-list">
+        {% if recent_queue %}
+        <div class="queue-list">
+          {% for p in recent_queue %}
+          <div class="queue-item {% if p.priority == 'Emergency' %}emg{% else %}normal{% endif %}">
+            <div class="queue-pos">{{ loop.index }}</div>
+            <div style="flex:1">
+              <div class="queue-name">{{ p.name }}</div>
+              <div class="queue-meta">{{ p.pref_doc }} · {{ p.reg_time }}
+                {% if p.get('preempted') %}<span class="badge badge-warn" style="font-size:10px">↩ Re-queued</span>{% endif %}
+              </div>
+            </div>
+            <span class="badge {% if p.priority == 'Emergency' %}badge-emg{% else %}badge-normal{% endif %}">{{ p.priority }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <div class="emoji">🎉</div>
+          <p>No patients waiting</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Doctor Allocation Panel (live) -->
+<div class="card mt-20">
+  <div class="card-header">
+    <div class="card-title">👨‍⚕️ Doctor Availability</div>
+    <a href="{{ url_for('admin') }}" class="btn btn-outline btn-sm" style="border-radius: 99px; font-size: 12px; padding: 4px 12px; border: 1px solid var(--border-light); color: var(--primary);">Manage →</a>
+  </div>
+  <div class="card-body">
+    <div class="doctor-grid" id="doctor-grid">
+      {% for doc in doctors %}
+      <div class="doc-slot {% if doc.status == 'Available' %}slot-available{% elif doc.status == 'On Leave' %}slot-leave{% else %}slot-busy{% endif %}"
+           id="doc-slot-{{ loop.index0 }}">
+        <div class="doc-slot-header">
+          <span class="doc-avatar">👨‍⚕️</span>
+          <div>
+            <div class="doc-slot-name">{{ doc.name }}</div>
+            <div class="doc-slot-dept">{{ doc.dept }}</div>
+          </div>
+          <span class="badge {% if doc.status == 'Available' %}badge-ok{% elif doc.status == 'On Leave' %}badge-normal{% else %}badge-emg{% endif %}"
+                id="doc-status-{{ loop.index0 }}">
+            {{ doc.status }}
+          </span>
+        </div>
+        <div class="doc-slot-body" id="doc-body-{{ loop.index0 }}">
+          {% if doc.current_patient %}
+          <div class="doc-patient-info">
+            <div class="doc-patient-name">{{ doc.current_patient.name }}</div>
+            <div class="doc-patient-meta">
+              <span class="badge {% if doc.current_patient.priority == 'Emergency' %}badge-emg{% else %}badge-normal{% endif %}">
+                {{ doc.current_patient.priority }}
+              </span>
+              {{ doc.current_patient.pref_doc }}
+            </div>
+          </div>
+          <div class="doc-timer-wrap">
+            <div class="doc-timer-label">Time Remaining</div>
+            <div class="doc-timer" id="doc-timer-{{ loop.index0 }}">--:--</div>
+            <div class="doc-progress-bg">
+              <div class="doc-progress-bar {% if doc.current_patient.priority == 'Emergency' %}bar-emg{% else %}bar-normal{% endif %}"
+                   id="doc-bar-{{ loop.index0 }}" style="width:100%"></div>
+            </div>
+          </div>
+          {% else %}
+          <div class="doc-idle">
+            {% if doc.status == 'On Leave' %}
+            <span style="color:var(--text-dim)">🚫 On Leave</span>
+            {% else %}
+            <span style="color:var(--accent-ok)">✅ Ready for next patient</span>
+            {% endif %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Scheduler Live Update (polls /api/scheduler_state every 5s) ────────────
+
+// Store remaining seconds per doctor slot for local countdown
+var docTimers = {};
+
+function fmtTime(secs) {
+  if (secs <= 0) return "00:00";
+  var m = Math.floor(secs / 60);
+  var s = secs % 60;
+  return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+}
+
+function renderDoctorSlot(doc) {
+  var slot      = document.getElementById("doc-slot-" + doc.idx);
+  var body      = document.getElementById("doc-body-" + doc.idx);
+  var statusBdg = document.getElementById("doc-status-" + doc.idx);
+  if (!slot || !body) return;
+
+  // Update outer class
+  slot.className = "doc-slot " + (
+    doc.status === "Available" ? "slot-available" :
+    doc.status === "On Leave"  ? "slot-leave" : "slot-busy"
+  );
+
+  // Update badge
+  if (statusBdg) {
+    statusBdg.textContent = doc.status;
+    statusBdg.className   = "badge " + (
+      doc.status === "Available" ? "badge-ok" :
+      doc.status === "On Leave"  ? "badge-normal" : "badge-emg"
+    );
+  }
+
+  if (doc.current_patient) {
+    var isEmg  = doc.current_patient.priority === "Emergency";
+    var barCls = isEmg ? "bar-emg" : "bar-normal";
+    var totalSecs = doc.service_mins * 60;
+    docTimers[doc.idx] = { remaining: doc.remaining_secs, total: totalSecs };
+
+    body.innerHTML =
+      '<div class="doc-patient-info">' +
+        '<div class="doc-patient-name">' + doc.current_patient.name + '</div>' +
+        '<div class="doc-patient-meta">' +
+          '<span class="badge ' + (isEmg ? "badge-emg" : "badge-normal") + '">' +
+            doc.current_patient.priority +
+          '</span> ' + doc.current_patient.pref_doc +
+        '</div>' +
+      '</div>' +
+      '<div class="doc-timer-wrap">' +
+        '<div class="doc-timer-label">Time Remaining</div>' +
+        '<div class="doc-timer" id="doc-timer-' + doc.idx + '">' + fmtTime(doc.remaining_secs) + '</div>' +
+        '<div class="doc-progress-bg">' +
+          '<div class="doc-progress-bar ' + barCls + '" id="doc-bar-' + doc.idx + '" style="width:' +
+            (totalSecs > 0 ? Math.round(doc.remaining_secs / totalSecs * 100) : 0) + '%"></div>' +
+        '</div>' +
+      '</div>';
+  } else {
+    delete docTimers[doc.idx];
+    body.innerHTML =
+      '<div class="doc-idle">' +
+        (doc.status === "On Leave"
+          ? '<span style="color:var(--text-dim)">🚫 On Leave</span>'
+          : '<span style="color:var(--accent-ok)">✅ Ready for next patient</span>') +
+      '</div>';
+  }
+}
+
+function pollScheduler() {
+  fetch("/api/scheduler_state")
+    .then(function(r){ return r.json(); })
+    .then(function(d) {
+      d.doctors.forEach(renderDoctorSlot);
+      // Tick badge
+      var tick = document.getElementById("sched-tick");
+      if (tick) {
+        tick.textContent = "Updated " + new Date().toLocaleTimeString("en-IN", {hour12:false});
+      }
+    })
+    .catch(function(){});
+}
+
+// Local 1-second countdown for smooth timers
+setInterval(function() {
+  Object.keys(docTimers).forEach(function(idx) {
+    var t = docTimers[idx];
+    if (t.remaining > 0) t.remaining--;
+    var timerEl = document.getElementById("doc-timer-" + idx);
+    var barEl   = document.getElementById("doc-bar-"   + idx);
+    if (timerEl) timerEl.textContent = fmtTime(t.remaining);
+    if (barEl && t.total > 0)
+      barEl.style.width = Math.max(0, Math.round(t.remaining / t.total * 100)) + "%";
+  });
+}, 1000);
+
+// Poll scheduler every 5 seconds
+setInterval(pollScheduler, 5000);
+pollScheduler();  // immediate first call
+</script>
+
+{% endblock %}

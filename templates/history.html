@@ -1,0 +1,67 @@
+{% extends "base.html" %} {% block content %}
+
+<div class="page-header flex-row" style="justify-content: space-between">
+  <div>
+    <div class="page-title flex-row gap-10">📁 Patient Visit History</div>
+    <div class="page-sub">Permanent record of all patient visits</div>
+  </div>
+</div>
+
+<div class="card mt-20">
+  <div class="card-body" style="padding:16px;">
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <label style="font-size:12px; font-weight:600; color:var(--text-muted);">Search by Name or Token ID</label>
+      <div style="display:flex; border:1px solid var(--border); border-radius:var(--radius); overflow:hidden;">
+        <input type="text" placeholder="e.g. Ramesh or NRM-452" style="flex:1; border:none; padding:12px; outline:none; background:transparent;">
+        <button class="btn btn-primary" style="border-radius:0; padding:0 24px;">🔍 Search</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card mt-20">
+  <div class="card-header">
+    <div class="card-title">Visit Records</div>
+    <span style="font-size:12px; color:var(--text-muted);">{{ served|length }} record(s)</span>
+  </div>
+  <div class="card-body" style="padding:0;">
+    <div class="table-wrap">
+      <table style="margin:0;">
+        <thead style="background:#f8fafc;">
+          <tr>
+            <th style="padding:12px 16px;">TOKEN ID</th>
+            <th style="padding:12px 16px;">PATIENT NAME</th>
+            <th style="padding:12px 16px;">DOCTOR</th>
+            <th style="padding:12px 16px;">VISIT DATE</th>
+            <th style="padding:12px 16px;">COMPLAINT</th>
+            <th style="padding:12px 16px;">WAIT TIME</th>
+            <th style="padding:12px 16px;">DISCHARGE</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in served %}
+          <tr>
+            <td style="padding:12px 16px; font-weight:700;">{{ 'EMG' if p.priority == 'Emergency' else 'NRM' }}-{{ '%03d' % p.id }}</td>
+            <td style="padding:12px 16px;">{{ p.name }}</td>
+            <td style="padding:12px 16px;">{{ p.get('assigned_doctor', p.pref_doc) }}</td>
+            <td style="padding:12px 16px;">{{ p.reg_date }}</td>
+            <td style="padding:12px 16px;">{{ p.symptoms[:20] ~ ('...' if p.symptoms|length > 20 else '') }}</td>
+            <td style="padding:12px 16px;">0 min</td>
+            <td style="padding:12px 16px;">
+              <span class="badge" style="background:#dcfce7; color:#16a34a; border:none;">{{ 'auto' if p.get('auto_served') else 'manual' }}</span>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="7" style="text-align: center; color: var(--text-muted); padding:30px;">
+              No visits recorded yet
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
